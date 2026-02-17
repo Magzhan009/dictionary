@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>English Dictionary</title>
+    <style>
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-color: aliceblue;
+        font-family: sans-serif;
+      }
+      .container {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        background-color: white;
+        width: 400px;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        text-align: center;
+        color: #333;
+      }
+      input {
+        height: 40px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        padding: 0 15px;
+        font-size: 16px;
+      }
+      button {
+        height: 45px;
+        border-radius: 10px;
+        border: none;
+        background-color: rgb(131, 131, 254);
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      button:hover {
+        background-color: rgb(100, 100, 250);
+      }
+      #result {
+        font-size: 14px;
+        color: #555;
+        line-height: 1.5;
+        min-height: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>DICTIONARY</h1>
+      <input
+        type="text"
+        class="wordInput"
+        placeholder="Type a word (e.g. Hello)"
+      />
+      <div class="result"></div>
+      <button class="btn">Search Meaning</button>
+    </div>
+
+    <script>
+      const input = document.querySelector(".wordInput");
+      const btn = document.querySelector(".btn");
+      const resultDiv = document.querySelector(".result");
+
+      btn.addEventListener("click", () => {
+        const word = input.value;
+        if (!word) return;
+
+        resultDiv.textContent = "Searching...";
+
+        fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`)
+          .then((res) => {
+            if (!res.ok) throw new Error("Word not found");
+            return res.json();
+          })
+          .then((data) => {
+            const definition = data[0].meanings[0].definitions[0].definition;
+            const phonetics = data[0].phonetic || "";
+
+            resultDiv.innerHTML = `
+              <strong>Phonetic:</strong> ${phonetics} <br><br>
+              <strong>Meaning:</strong> ${definition}
+            `;
+          })
+          .catch((err) => {
+            resultDiv.textContent = "It's not working";
+          });
+      });
+    </script>
+  </body>
+</html>
